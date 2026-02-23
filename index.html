@@ -1,0 +1,1995 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>ErmakDATA • Космический портал</title>
+  <style>
+    /* ==================== СБРОС И ЗАПРЕТ ВЫДЕЛЕНИЯ ==================== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      -khtml-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+    }
+
+    input, textarea, select, button {
+      -webkit-user-select: text;
+      -khtml-user-select: text;
+      -moz-user-select: text;
+      -ms-user-select: text;
+      user-select: text;
+    }
+
+    /* ==================== ТЕМЫ ==================== */
+    :root {
+      --bg-dark: #0a0a0f;
+      --bg-light: #f5f5f9;
+      --text-dark: #ffffff;
+      --text-light: #222222;
+      --neon-cyan-dark: #00ffff;
+      --neon-pink-dark: #ff00ff;
+      --neon-purple-dark: #b721ff;
+      --neon-gold-dark: #ffd700;
+      --neon-cyan-light: #0066cc;
+      --neon-pink-light: #cc00cc;
+      --neon-purple-light: #9900ff;
+      --neon-red-light: #ff3366;
+      --grid-dark: rgba(0, 255, 255, 0.05);
+      --grid-light: rgba(0, 0, 0, 0.05);
+      --glass-dark: rgba(15, 25, 45, 0.2);
+      --glass-light: rgba(255, 255, 255, 0.2);
+    }
+
+    body.dark-theme {
+      --bg: var(--bg-dark);
+      --text: var(--text-dark);
+      --neon-cyan: var(--neon-cyan-dark);
+      --neon-pink: var(--neon-pink-dark);
+      --neon-purple: var(--neon-purple-dark);
+      --neon-gold: var(--neon-gold-dark);
+      --star-color: gold;
+      --star-shadow: 0 0 15px gold, 0 0 30px orange;
+      --grid: var(--grid-dark);
+      --glass: var(--glass-dark);
+      --gradient-title: linear-gradient(135deg, #ffffff, var(--neon-cyan-dark), var(--neon-pink-dark));
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    body.light-theme {
+      --bg: var(--bg-light);
+      --text: var(--text-light);
+      --neon-cyan: var(--neon-cyan-light);
+      --neon-pink: var(--neon-pink-light);
+      --neon-purple: var(--neon-purple-light);
+      --neon-gold: var(--neon-red-light);
+      --star-color: #ff3366;
+      --star-shadow: 0 0 15px #ff3366, 0 0 30px #ff0000;
+      --grid: var(--grid-light);
+      --glass: var(--glass-light);
+      --gradient-title: linear-gradient(135deg, #000000, #0066cc, #cc00cc);
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    body {
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+      transition: all 0.3s;
+    }
+
+    /* ==================== КЛЕТКА ==================== */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: 
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+      background-size: 50px 50px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ==================== ПАДАЮЩИЕ ЗВЁЗДЫ ==================== */
+    #starsContainer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    @keyframes fallStar {
+      0% { transform: translateY(0) rotate(0deg); }
+      100% { transform: translateY(100vh) rotate(360deg); }
+    }
+
+    .star {
+      position: absolute;
+      top: -20px;
+      background: var(--star-color);
+      clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+      box-shadow: var(--star-shadow);
+      animation: fallStar linear infinite;
+      z-index: 1;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      position: relative;
+      z-index: 10;
+    }
+
+    /* ==================== БЕЙДЖ ВЕРСИИ ==================== */
+    .version-badge {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      background: linear-gradient(145deg, #002b36, #00101a);
+      border: 1px solid gold;
+      border-radius: 30px;
+      padding: 5px 15px;
+      color: gold;
+      font-size: 14px;
+      font-weight: 600;
+      z-index: 100;
+      box-shadow: 0 4px 0 #000000, 0 6px 10px rgba(0,0,0,0.5);
+      backdrop-filter: blur(5px);
+    }
+
+    /* ==================== ЭКРАН ЗАГРУЗКИ ==================== */
+    .loading-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(8, 12, 26, 0.95);
+      backdrop-filter: blur(10px);
+      z-index: 20000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dots-container {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .dot {
+      width: 20px;
+      height: 20px;
+      background: #00ffff;
+      border-radius: 50%;
+      box-shadow: 0 0 20px #00ffff;
+      animation: pulse 1.5s infinite ease-in-out;
+    }
+
+    .dot:nth-child(1) { animation-delay: 0s; }
+    .dot:nth-child(2) { animation-delay: 0.3s; }
+    .dot:nth-child(3) { animation-delay: 0.6s; }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 0.5; }
+      50% { transform: scale(1.3); opacity: 1; }
+    }
+
+    .loading-text {
+      color: #00ffff;
+      font-size: 20px;
+      text-shadow: 0 0 20px #00ffff;
+      text-align: center;
+    }
+
+    .loading-text span {
+      font-size: 14px;
+      opacity: 0.8;
+    }
+
+    /* ==================== ШАПКА ==================== */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 10px;
+      padding: 30px 0 20px;
+      margin-bottom: 20px;
+      border-bottom: 2px solid var(--neon-cyan);
+      box-shadow: 0 0 30px var(--neon-cyan);
+      position: relative;
+    }
+
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      justify-content: center;
+    }
+
+    .site-logo {
+      width: 70px;
+      height: 70px;
+      border-radius: 20px;
+      border: 2px solid var(--neon-cyan);
+      object-fit: cover;
+      box-shadow: 0 0 20px var(--neon-cyan);
+    }
+
+    .letter-logo {
+      width: 70px;
+      height: 70px;
+      border-radius: 20px;
+      border: 2px solid var(--neon-cyan);
+      background: linear-gradient(135deg, var(--neon-cyan), var(--neon-pink));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      font-weight: 900;
+      color: white;
+      text-shadow: 0 0 20px white;
+      box-shadow: 0 0 30px var(--neon-cyan);
+      animation: logoPulse 2s infinite;
+    }
+
+    @keyframes logoPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 30px var(--neon-cyan); }
+      50% { transform: scale(1.05); box-shadow: 0 0 50px var(--neon-pink); }
+    }
+
+    .site-title {
+      font-size: clamp(2.5rem, 6vw, 4rem);
+      font-weight: 900;
+      background: var(--gradient-title);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: neonGlow 2s infinite;
+      letter-spacing: 4px;
+    }
+
+    @keyframes neonGlow {
+      0%, 100% { opacity: 1; text-shadow: 0 0 20px var(--neon-cyan); }
+      50% { opacity: 0.9; text-shadow: 0 0 40px var(--neon-pink); }
+    }
+
+    .theme-toggle {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: var(--glass);
+      backdrop-filter: blur(12px) saturate(180%);
+      -webkit-backdrop-filter: blur(12px) saturate(180%);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-bottom: 2px solid var(--neon-cyan);
+      border-radius: 40px;
+      padding: 8px 16px;
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4), inset 0 1px 1px rgba(255,255,255,0.3);
+    }
+
+    .datetime-container {
+      text-align: center;
+      margin: 10px 0;
+      font-family: 'Courier New', monospace;
+      width: 100%;
+    }
+
+    .time {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--neon-cyan);
+      text-shadow: 0 0 15px var(--neon-cyan);
+      letter-spacing: 3px;
+    }
+
+    .date {
+      font-size: 1.3rem;
+      color: var(--neon-pink);
+      text-shadow: 0 0 10px var(--neon-pink);
+      margin-top: 5px;
+    }
+
+    .status-bar {
+      width: 100%;
+      background: var(--glass);
+      backdrop-filter: blur(12px) saturate(180%);
+      -webkit-backdrop-filter: blur(12px) saturate(180%);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-bottom: 2px solid var(--neon-cyan);
+      border-radius: 40px;
+      padding: 12px 25px;
+      color: var(--neon-cyan);
+      font-size: 1rem;
+      margin: 15px 0;
+      text-align: center;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4), inset 0 1px 1px rgba(255,255,255,0.3);
+    }
+
+    .max-button {
+      background: linear-gradient(135deg, #ffd700, #ffaa00);
+      border: none;
+      border-radius: 40px;
+      padding: 12px 30px;
+      color: #000;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 0 30px #ffaa00;
+      border: 2px solid white;
+      text-decoration: none;
+      display: inline-block;
+      margin: 10px auto;
+    }
+
+    /* ==================== СЕТКА ПЛИТОК (6 ШТУК) СО СТЕКЛЯННЫМ ЭФФЕКТОМ ==================== */
+    .main-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin: 30px 0;
+    }
+
+    .main-card {
+      background: var(--glass);
+      backdrop-filter: blur(12px) saturate(180%);
+      -webkit-backdrop-filter: blur(12px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-bottom: 2px solid var(--neon-cyan);
+      border-radius: 30px;
+      padding: 25px 15px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.3s;
+      position: relative;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.3);
+    }
+
+    .main-card:hover {
+      border-bottom-color: var(--neon-pink);
+      box-shadow: 0 8px 32px rgba(255, 0, 255, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.5);
+      transform: translateY(-5px);
+    }
+
+    .card-icon {
+      font-size: 3rem;
+      margin-bottom: 10px;
+      display: block;
+      filter: drop-shadow(0 0 10px var(--neon-cyan));
+    }
+
+    .card-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--neon-cyan);
+      margin-bottom: 5px;
+      text-shadow: 0 0 10px var(--neon-cyan);
+    }
+
+    .card-subtitle {
+      font-size: 0.9rem;
+      color: var(--neon-pink);
+      opacity: 0.9;
+      text-shadow: 0 0 5px var(--neon-pink);
+    }
+
+    .new-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: var(--neon-pink);
+      color: white;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      box-shadow: 0 0 20px var(--neon-pink);
+      animation: badgePulse 2s infinite;
+    }
+
+    @keyframes badgePulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    /* ==================== МОДАЛЬНЫЕ ОКНА ==================== */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.9);
+      backdrop-filter: blur(10px);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-content {
+      width: 90%;
+      max-width: 700px;
+      max-height: 80vh;
+      overflow-y: auto;
+      background: var(--glass);
+      backdrop-filter: blur(12px) saturate(180%);
+      -webkit-backdrop-filter: blur(12px) saturate(180%);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-bottom: 2px solid var(--neon-cyan);
+      border-radius: 30px;
+      padding: 25px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4), inset 0 1px 1px rgba(255,255,255,0.3);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      color: var(--neon-cyan);
+      font-size: 1.5rem;
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+      padding-bottom: 10px;
+    }
+
+    .close-btn {
+      background: none;
+      border: 1px solid rgba(255,255,255,0.2);
+      border-bottom: 2px solid var(--neon-cyan);
+      color: var(--neon-cyan);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 1.5rem;
+      cursor: pointer;
+      transition: 0.2s;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    }
+
+    .close-btn:hover {
+      background: var(--neon-cyan);
+      color: var(--bg);
+      transform: rotate(90deg);
+      border-color: var(--neon-pink);
+    }
+
+    /* ==================== СООБЩЕНИЯ ОТ AI ==================== */
+    .ai-message-card {
+      background: var(--glass);
+      backdrop-filter: blur(12px) saturate(180%);
+      -webkit-backdrop-filter: blur(12px) saturate(180%);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-bottom: 2px solid var(--neon-cyan);
+      border-radius: 25px;
+      padding: 20px;
+      margin: 15px 0;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4), inset 0 1px 1px rgba(255,255,255,0.3);
+    }
+
+    .ai-message-date {
+      color: var(--neon-pink);
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+    }
+
+    .ai-message-text {
+      color: var(--text);
+      font-size: 1.1rem;
+      line-height: 1.6;
+      margin: 15px 0;
+      white-space: pre-line;
+    }
+
+    /* ==================== ЧАТ С AI ==================== */
+    .chat-messages {
+      max-height: 400px;
+      overflow-y: auto;
+      padding: 15px;
+      background: var(--glass);
+      backdrop-filter: blur(12px) saturate(180%);
+      -webkit-backdrop-filter: blur(12px) saturate(180%);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 25px;
+      margin: 20px 0;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .chat-message {
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 20px;
+      max-width: 80%;
+      word-wrap: break-word;
+    }
+
+    .user-message {
+      background: var(--neon-cyan);
+      color: black;
+      margin-left: auto;
+      box-shadow: 0 4px 8px rgba(0,255,255,0.3);
+    }
+
+    .ai-message-chat {
+      background: var(--neon-pink);
+      color: white;
+      box-shadow: 0 4px 8px rgba(255,0,255,0.3);
+    }
+
+    .chat-input-area {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .chat-input {
+      flex: 1;
+      padding: 12px 15px;
+      background: var(--glass);
+      backdrop-filter: blur(12px) saturate(180%);
+      -webkit-backdrop-filter: blur(12px) saturate(180%);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-bottom: 2px solid var(--neon-cyan);
+      border-radius: 25px;
+      color: var(--text);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+
+    .chat-send-btn {
+      background: linear-gradient(135deg, var(--neon-cyan), var(--neon-pink));
+      border: none;
+      border-radius: 25px;
+      padding: 0 25px;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    }
+
+    /* ==================== КОНТЕНТ (НОВОСТИ/ОПРОСЫ/НОВШЕСТВА) ==================== */
+    .content-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 15px;
+      margin: 20px 0;
+    }
+
+    .content-card {
+      background: var(--glass);
+      backdrop-filter: blur(12px) saturate(180%);
+      -webkit-backdrop-filter: blur(12px) saturate(180%);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-bottom: 2px solid var(--neon-cyan);
+      border-radius: 20px;
+      padding: 15px;
+      cursor: pointer;
+      transition: 0.2s;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4), inset 0 1px 1px rgba(255,255,255,0.3);
+    }
+
+    .content-card:hover {
+      border-bottom-color: var(--neon-pink);
+      box-shadow: 0 8px 32px rgba(255,0,255,0.3);
+      transform: translateY(-3px);
+    }
+
+    .content-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--neon-cyan);
+      margin-bottom: 8px;
+    }
+
+    .content-date {
+      font-size: 0.9rem;
+      color: var(--neon-pink);
+    }
+
+    .load-more-btn {
+      background: var(--glass);
+      backdrop-filter: blur(12px) saturate(180%);
+      -webkit-backdrop-filter: blur(12px) saturate(180%);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-bottom: 2px solid var(--neon-cyan);
+      border-radius: 40px;
+      padding: 12px 30px;
+      color: var(--neon-cyan);
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin: 20px auto;
+      display: block;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4), inset 0 1px 1px rgba(255,255,255,0.3);
+    }
+
+    /* ==================== ПОЛНЫЙ КОНТЕНТ ==================== */
+    .full-content {
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    .full-date {
+      color: var(--neon-pink);
+      font-size: 1.1rem;
+      margin: 20px 0;
+      text-align: center;
+    }
+
+    .full-text {
+      font-size: 1.2rem;
+      line-height: 1.8;
+      margin: 30px 0;
+      white-space: pre-line;
+      color: var(--text);
+    }
+
+    /* ==================== ОПРОСЫ ==================== */
+    .poll-option {
+      background: var(--glass);
+      backdrop-filter: blur(12px) saturate(180%);
+      -webkit-backdrop-filter: blur(12px) saturate(180%);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-bottom: 2px solid var(--neon-cyan);
+      border-radius: 16px;
+      padding: 12px 15px;
+      margin: 10px 0;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+
+    .poll-option input[type="radio"] {
+      margin-right: 10px;
+      accent-color: var(--neon-pink);
+      transform: scale(1.1);
+    }
+
+    .poll-option label {
+      font-size: 1rem;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .poll-stats {
+      margin-top: 10px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink));
+      transition: width 0.3s;
+    }
+
+    .poll-votes {
+      font-size: 0.8rem;
+      color: var(--neon-cyan);
+      margin-top: 5px;
+      text-align: right;
+    }
+
+    /* ==================== РЕАКЦИИ ==================== */
+    .reactions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 20px 0;
+      padding-top: 15px;
+      border-top: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .reaction-btn {
+      background: var(--glass);
+      backdrop-filter: blur(12px) saturate(180%);
+      -webkit-backdrop-filter: blur(12px) saturate(180%);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-bottom: 2px solid var(--neon-cyan);
+      border-radius: 30px;
+      padding: 6px 15px;
+      color: var(--text);
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.2s;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+
+    .reaction-btn:hover:not(.disabled) {
+      border-bottom-color: var(--neon-pink);
+      box-shadow: 0 4px 12px rgba(255,0,255,0.3);
+      transform: translateY(-2px);
+    }
+
+    .reaction-btn.disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .reaction-count {
+      color: var(--neon-cyan);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    /* ==================== ПРАВИЛА БЕЗОПАСНОСТИ ==================== */
+    .rules-container {
+      padding: 20px;
+    }
+
+    .rule-item {
+      background: var(--glass);
+      backdrop-filter: blur(12px) saturate(180%);
+      -webkit-backdrop-filter: blur(12px) saturate(180%);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-bottom: 2px solid var(--neon-gold);
+      border-radius: 20px;
+      padding: 20px;
+      margin: 15px 0;
+      font-size: 1.2rem;
+      color: var(--text);
+      text-align: center;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4), inset 0 1px 1px rgba(255,255,255,0.3);
+    }
+
+    /* ==================== ПРОГРЕСС-БАР ==================== */
+    .global-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(5px);
+      z-index: 30000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .progress-content {
+      background: var(--glass);
+      backdrop-filter: blur(12px) saturate(180%);
+      -webkit-backdrop-filter: blur(12px) saturate(180%);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-bottom: 2px solid var(--neon-cyan);
+      border-radius: 40px;
+      padding: 30px;
+      max-width: 400px;
+      width: 90%;
+      text-align: center;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4), inset 0 1px 1px rgba(255,255,255,0.3);
+    }
+
+    .progress-message {
+      color: var(--neon-cyan);
+      font-size: 1.3rem;
+      margin-bottom: 20px;
+    }
+
+    .progress-bar-container {
+      width: 100%;
+      height: 20px;
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 15px 0;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #00ffff, #ff00ff);
+      transition: width 0.3s ease;
+    }
+
+    .progress-percent {
+      color: white;
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+
+    /* ==================== АДМИН-ПАНЕЛЬ ==================== */
+    .admin-fab {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 1000;
+    }
+
+    .admin-btn {
+      background: linear-gradient(135deg, var(--neon-cyan), var(--neon-pink));
+      border: none;
+      border-radius: 40px;
+      padding: 12px 25px;
+      color: white;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 2px solid white;
+      box-shadow: 0 0 20px var(--neon-pink);
+      transition: 0.2s;
+    }
+
+    .admin-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 30px var(--neon-pink);
+    }
+
+    .form-group {
+      margin: 20px 0;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--neon-cyan);
+      font-size: 1rem;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 12px 15px;
+      background: var(--glass);
+      backdrop-filter: blur(12px) saturate(180%);
+      -webkit-backdrop-filter: blur(12px) saturate(180%);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-bottom: 2px solid var(--neon-cyan);
+      border-radius: 25px;
+      color: var(--text);
+      font-size: 1rem;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-bottom-color: var(--neon-pink);
+      box-shadow: 0 4px 12px rgba(255,0,255,0.3);
+      outline: none;
+    }
+
+    /* ==================== БЛОКИРОВКА ==================== */
+    .block-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(20, 0, 0, 0.95);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+    }
+
+    .block-content {
+      max-width: 400px;
+      width: 90%;
+      background: rgba(30, 0, 0, 0.9);
+      border: 3px solid #ff0000;
+      border-radius: 40px;
+      padding: 30px 25px;
+      text-align: center;
+      box-shadow: 0 0 100px #ff0000;
+      animation: blockGlow 3s infinite;
+    }
+
+    @keyframes blockGlow {
+      0%, 100% { box-shadow: 0 0 100px #ff0000; }
+      50% { box-shadow: 0 0 150px #ff6666; }
+    }
+
+    .block-content h1 {
+      font-size: 60px;
+      color: #ff0000;
+      margin-bottom: 15px;
+      text-shadow: 0 0 30px #ff0000;
+    }
+
+    .block-message {
+      background: rgba(255, 0, 0, 0.1);
+      border: 1px solid #ff0000;
+      border-radius: 30px;
+      padding: 15px;
+      color: #ff8888;
+      margin: 20px 0;
+      font-size: 1.2rem;
+    }
+
+    .block-input {
+      width: 100%;
+      padding: 12px 15px;
+      background: rgba(0, 0, 0, 0.5);
+      border: 1px solid #ff0000;
+      border-radius: 30px;
+      color: white;
+      margin: 10px 0;
+    }
+
+    .block-btn {
+      background: #ff0000;
+      border: none;
+      border-radius: 30px;
+      padding: 12px 20px;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      border: 2px solid white;
+      transition: 0.2s;
+    }
+
+    .block-btn:hover {
+      transform: scale(1.02);
+      box-shadow: 0 0 30px #ff0000;
+    }
+
+    /* ==================== КОПИРАЙТ ==================== */
+    .copyright {
+      text-align: center;
+      padding: 20px 0;
+      margin-top: 30px;
+      border-top: 1px solid rgba(255,255,255,0.2);
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+      color: var(--neon-cyan);
+      font-size: 1rem;
+      text-shadow: 0 0 10px var(--neon-cyan);
+    }
+
+    /* ==================== МОБИЛЬНАЯ АДАПТАЦИЯ ==================== */
+    @media (max-width: 768px) {
+      .time { font-size: 2rem; }
+      .date { font-size: 1rem; }
+      .theme-toggle {
+        position: relative;
+        top: 0;
+        right: 0;
+        margin: 10px auto;
+      }
+      .main-grid { grid-template-columns: repeat(2, 1fr); }
+      .content-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 480px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body class="dark-theme">
+  <!-- БЕЙДЖ ВЕРСИИ -->
+  <div class="version-badge">Версия 26.06.52 Insider</div>
+
+  <!-- КОНТЕЙНЕР ДЛЯ ЗВЁЗД -->
+  <div id="starsContainer"></div>
+
+  <!-- ЭКРАН ЗАГРУЗКИ -->
+  <div id="loadingScreen" class="loading-screen">
+    <div class="dots-container">
+      <div class="dot"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+    </div>
+    <div class="loading-text" id="loadingText">
+      ЗАПУСК ОС ERMAK...<br>
+      <span>(сайт может долго загружаться по техническим причинам)</span>
+    </div>
+  </div>
+
+  <!-- БЛОКИРОВКА -->
+  <div id="blockScreen" class="block-screen" style="display: none;">
+    <div class="block-content">
+      <h1>🔒</h1>
+      <div class="block-message" id="blockMessage"></div>
+      <input type="password" id="unlockPassword" class="block-input" placeholder="Пароль администратора">
+      <button class="block-btn" onclick="unlockSite()">🔓 Разблокировать</button>
+      <div id="blockError" style="color: #ff6666; margin-top: 10px; display: none;">Неверный пароль</div>
+    </div>
+  </div>
+
+  <!-- ОСНОВНОЙ САЙТ -->
+  <div id="mainSite" style="display: none;">
+    <div class="container">
+      <!-- ШАПКА -->
+      <div class="header">
+        <div class="logo-area" id="logoArea">
+          <!-- Логотип будет вставлен скриптом -->
+        </div>
+        <div class="theme-toggle" onclick="toggleTheme()">
+          <span id="themeIcon">🌙</span>
+          <span id="themeText">Тёмная</span>
+        </div>
+      </div>
+
+      <!-- ЧАСЫ И ДАТА -->
+      <div class="datetime-container">
+        <div class="time" id="currentTime">--:--:--</div>
+        <div class="date" id="currentDate">--.--.----</div>
+      </div>
+
+      <!-- СТАТУС -->
+      <div class="status-bar" id="statusBar">
+        <span id="statusMessage">Загрузка...</span>
+      </div>
+
+      <!-- КНОПКА MAX -->
+      <a href="#" id="maxButton" class="max-button" target="_blank">📡 Подписаться на MAX</a>
+
+      <!-- СЕТКА ИЗ 6 ПЛИТОК -->
+      <div class="main-grid" id="mainGrid">
+        <!-- Новости -->
+        <div class="main-card" onclick="openContent('news')">
+          <span class="card-icon">📰</span>
+          <div class="card-title">НОВОСТИ</div>
+          <div class="card-subtitle">Последние события</div>
+        </div>
+
+        <!-- Опросы -->
+        <div class="main-card" onclick="openContent('polls')">
+          <span class="card-icon">📊</span>
+          <div class="card-title">ОПРОСЫ</div>
+          <div class="card-subtitle">Ваше мнение важно</div>
+        </div>
+
+        <!-- Новшества -->
+        <div class="main-card" onclick="openContent('features')">
+          <span class="card-icon">✨</span>
+          <div class="card-title">НОВШЕСТВА</div>
+          <div class="card-subtitle">Что нового на сайте</div>
+          <span class="new-badge" id="featuresNewBadge">NEW</span>
+        </div>
+
+        <!-- Сообщения от AI -->
+        <div class="main-card" onclick="openAIMessages()">
+          <span class="card-icon">🤖</span>
+          <div class="card-title">Искусственный интелект</div>
+          <div class="card-subtitle">рассказывает о сайте</div>
+        </div>
+
+        <!-- Чат с AI -->
+        <div class="main-card" onclick="openAIChat()">
+          <span class="card-icon">🧠</span>
+          <div class="card-title">ЧАТ С AI</div>
+          <div class="card-subtitle">Общение с искусственным интеллектом</div>
+        </div>
+
+        <!-- Правила безопасности -->
+        <div class="main-card" onclick="openRules()">
+          <span class="card-icon">🔒</span>
+          <div class="card-title">ПРАВИЛА БЕЗОПАСНОСТИ</div>
+          <div class="card-subtitle">Важно знать</div>
+        </div>
+      </div>
+
+      <!-- КОНТЕЙНЕР ДЛЯ КОНТЕНТА (скрыт по умолчанию) -->
+      <div id="contentContainer" style="display: none;">
+        <div class="modal-header">
+          <span id="contentTitle"></span>
+          <button class="close-btn" onclick="closeContent()">✕</button>
+        </div>
+        <div id="contentInner"></div>
+      </div>
+
+      <!-- КОПИРАЙТ -->
+      <div class="copyright">
+        © Ермак Артековец • 2026–2028
+      </div>
+    </div>
+
+    <!-- КНОПКА АДМИНА -->
+    <div class="admin-fab">
+      <button class="admin-btn" onclick="openAdminLogin()">🔐 Админ</button>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНЫЕ ОКНА -->
+  <div id="loginModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span>🔐 Вход</span>
+        <button class="close-btn" onclick="closeModal('loginModal')">✕</button>
+      </div>
+      <input type="password" id="adminPassword" placeholder="Пароль">
+      <button class="admin-btn" style="width:100%; margin-top:15px;" onclick="checkAdminPassword()">Войти</button>
+      <div id="loginError" style="color:#ff0000; text-align:center; margin-top:10px; display:none;">Неверный пароль</div>
+    </div>
+  </div>
+
+  <div id="adminModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span>⚙️ Технические данные</span>
+        <button class="close-btn" onclick="closeModal('adminModal')">✕</button>
+      </div>
+
+      <div class="form-group">
+        <label>🔑 Пароль администратора</label>
+        <input type="text" id="techPassword" value="12345">
+      </div>
+      <div class="form-group">
+        <label>🔘 Статус сайта</label>
+        <select id="techStatus">
+          <option value="Yes">✅ Работает</option>
+          <option value="No">❌ Заблокирован</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>📢 Сообщение под колокольчиком</label>
+        <input type="text" id="techMessage" value="🔔 Добро пожаловать!">
+      </div>
+      <div class="form-group">
+        <label>🔑 OpenRouter Key</label>
+        <input type="text" id="openrouterKey" value="">
+      </div>
+      <div class="form-group">
+        <label>🤖 OpenRouter Model</label>
+        <input type="text" id="openrouterModel" value="stepfun/step-3.5-flash:free">
+      </div>
+      <div class="form-group">
+        <label>😊 Доступные эмодзи</label>
+        <input type="text" id="techReactions" value="👍 ❤️ 😮 🔥 👎">
+      </div>
+      <div class="form-group">
+        <label>📡 Ссылка на MAX</label>
+        <input type="text" id="maxUrl" value="https://max.ru/join/VaAlA_KEOZXWfx7kL8p8vHPMBnK9wLhh3dcT_VVlEgQ">
+      </div>
+
+      <button class="admin-btn" style="width:100%;" onclick="saveTechnicalData()">✅ Сохранить</button>
+    </div>
+  </div>
+
+  <div id="aiMessagesModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span>🤖 Искусственный интелект рассказывает о сайте</span>
+        <button class="close-btn" onclick="closeModal('aiMessagesModal')">✕</button>
+      </div>
+      <div id="aiMessagesList" class="full-content"></div>
+    </div>
+  </div>
+
+  <div id="aiChatModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span>🧠 Чат с AI</span>
+        <button class="close-btn" onclick="closeModal('aiChatModal')">✕</button>
+      </div>
+      <div class="chat-messages" id="chatMessages">
+        <div class="chat-message ai-message-chat">Здравствуйте! Я AI-ассистент. Чем могу помочь?</div>
+      </div>
+      <div class="chat-input-area">
+        <input type="text" id="chatInput" class="chat-input" placeholder="Введите сообщение... (Enter для отправки)" onkeypress="if(event.key==='Enter') sendChatMessage()">
+        <button class="chat-send-btn" onclick="sendChatMessage()">➤</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="rulesModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span>🔒 Правила безопасности</span>
+        <button class="close-btn" onclick="closeModal('rulesModal')">✕</button>
+      </div>
+      <div class="rules-container">
+        <div class="rule-item">🔹 Один пользователь = одна реакция</div>
+        <div class="rule-item">🔹 Запрещено накручивать голоса</div>
+        <div class="rule-item">🔹 Не пытайтесь взломать сайт</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="contentModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span id="contentModalTitle"></span>
+        <button class="close-btn" onclick="closeModal('contentModal')">✕</button>
+      </div>
+      <div id="contentModalInner"></div>
+      <button class="load-more-btn" id="modalLoadMore" onclick="loadMoreModal()" style="display: none;">👇 Загрузить ещё</button>
+    </div>
+  </div>
+
+  <div id="itemModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span id="itemModalTitle"></span>
+        <button class="close-btn" onclick="closeModal('itemModal')">✕</button>
+      </div>
+      <div id="itemModalContent" class="full-content"></div>
+    </div>
+  </div>
+
+  <!-- ГЛОБАЛЬНЫЙ ПРОГРЕСС-БАР -->
+  <div id="globalProgress" class="global-progress">
+    <div class="progress-content">
+      <div class="progress-message" id="progressMessage">Загрузка...</div>
+      <div class="progress-bar-container">
+        <div class="progress-bar-fill" id="progressBarFill" style="width: 0%;"></div>
+      </div>
+      <div class="progress-percent" id="progressPercent">0%</div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== КОНФИГ ====================
+    const API_URL = 'https://script.google.com/macros/s/AKfycbxw2Ww9uK6eSj9Bq1gM0ylnSqAAZKtYRkCPNWsI1xz7CCsFTOVpjGi0wUUzPejXoKjpow/exec?webView=true';
+    const LOGO_ID = '1eEflqactPpRocVuJb7V9r9F5OLsE2AdK';
+    const POSTS_PER_PAGE = 5;
+
+    // ==================== ДАННЫЕ ====================
+    let technical = {
+      admin_password: '12345',
+      site_status: 'Yes',
+      site_message: '🔔 Добро пожаловать!',
+      openrouter_key: '',
+      openrouter_model: 'stepfun/step-3.5-flash:free',
+      available_reactions: ['👍','❤️','😮','🔥','👎'],
+      max_channel_url: 'https://max.ru/join/VaAlA_KEOZXWfx7kL8p8vHPMBnK9wLhh3dcT_VVlEgQ'
+    };
+
+    let adminMessages = [];
+    let news = [];
+    let polls = [];
+    let features = [];
+    
+    let isAdmin = false;
+    let currentContentType = 'news';
+    let currentPage = 1;
+    let currentModalPage = 1;
+
+    // ==================== ПРОГРЕСС-БАР ====================
+    function showProgress(message) {
+      document.getElementById('progressMessage').textContent = message || 'Загрузка...';
+      document.getElementById('globalProgress').style.display = 'flex';
+      document.getElementById('progressBarFill').style.width = '0%';
+      document.getElementById('progressPercent').textContent = '0%';
+    }
+
+    function updateProgress(percent, message) {
+      document.getElementById('progressBarFill').style.width = percent + '%';
+      document.getElementById('progressPercent').textContent = percent + '%';
+      if (message) document.getElementById('progressMessage').textContent = message;
+    }
+
+    function hideProgress() {
+      setTimeout(() => {
+        document.getElementById('globalProgress').style.display = 'none';
+      }, 300);
+    }
+
+    // ==================== ЗВЁЗДЫ ====================
+    function createStars() {
+      const container = document.getElementById('starsContainer');
+      if (!container) return;
+      
+      for (let i = 0; i < 50; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        
+        const size = Math.floor(Math.random() * 6) + 3;
+        const left = Math.random() * 100;
+        const duration = Math.random() * 5 + 3;
+        const delay = Math.random() * 5;
+        
+        star.style.width = size + 'px';
+        star.style.height = size + 'px';
+        star.style.left = left + '%';
+        star.style.animationDuration = duration + 's';
+        star.style.animationDelay = delay + 's';
+        star.style.opacity = Math.random() * 0.7 + 0.3;
+        
+        container.appendChild(star);
+      }
+    }
+
+    // ==================== ЛОГОТИП ====================
+    function loadLogo() {
+      const logoArea = document.getElementById('logoArea');
+      if (!logoArea) return;
+      
+      logoArea.innerHTML = '';
+      
+      // Сначала пробуем загрузить картинку
+      const logoImg = document.createElement('img');
+      logoImg.id = 'siteLogo';
+      logoImg.className = 'site-logo';
+      logoImg.alt = 'Logo';
+      logoImg.src = `https://drive.google.com/thumbnail?id=${LOGO_ID}&sz=w200`;
+      
+      logoImg.onerror = function() {
+        // Если не получилось - показываем букву E
+        logoArea.innerHTML = '';
+        const letterLogo = document.createElement('div');
+        letterLogo.className = 'letter-logo';
+        letterLogo.textContent = 'E';
+        logoArea.appendChild(letterLogo);
+        
+        const title = document.createElement('span');
+        title.className = 'site-title';
+        title.textContent = 'rmakDATA';
+        logoArea.appendChild(title);
+      };
+      
+      logoImg.onload = function() {
+        logoArea.appendChild(logoImg);
+        const title = document.createElement('span');
+        title.className = 'site-title';
+        title.textContent = 'ErmakDATA';
+        logoArea.appendChild(title);
+      };
+    }
+
+    // ==================== ЧАСЫ ====================
+    function updateDateTime() {
+      const now = new Date();
+      document.getElementById('currentTime').textContent = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      document.getElementById('currentDate').textContent = now.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    }
+    setInterval(updateDateTime, 1000);
+    updateDateTime();
+
+    // ==================== ЗАГРУЗКА ДАННЫХ ====================
+    async function loadData() {
+      showProgress('Загрузка данных...');
+      updateProgress(10, 'Подключение к серверу...');
+      
+      try {
+        document.getElementById('loadingScreen').style.display = 'flex';
+        
+        const response = await fetch(API_URL);
+        const result = await response.json();
+        
+        updateProgress(50, 'Обработка данных...');
+        
+        if (result.success) {
+          parseData(result.data);
+          
+          updateProgress(80, 'Обновление интерфейса...');
+          
+          if (technical.site_status === 'No') {
+            document.getElementById('blockMessage').textContent = technical.site_message;
+            document.getElementById('blockScreen').style.display = 'flex';
+            document.getElementById('mainSite').style.display = 'none';
+          } else {
+            document.getElementById('blockScreen').style.display = 'none';
+            document.getElementById('mainSite').style.display = 'block';
+          }
+        }
+        
+        updateProgress(100, 'Готово!');
+        setTimeout(hideProgress, 500);
+        
+      } catch (e) { 
+        console.error(e);
+        updateProgress(0, 'Ошибка загрузки');
+        setTimeout(hideProgress, 1000);
+      } finally {
+        document.getElementById('loadingScreen').style.display = 'none';
+      }
+    }
+
+    function parseData(raw) {
+      // Технические данные
+      const techMatch = raw.match(/\[ТЕХНИЧЕСКИЕ ДАННЫЕ\]([\s\S]*?)(?=\[|$)/);
+      if (techMatch) {
+        const lines = techMatch[1].split('\n');
+        lines.forEach(l => {
+          if (l.startsWith('admin_password=')) technical.admin_password = l.split('=')[1].trim();
+          if (l.startsWith('site_status=')) technical.site_status = l.split('=')[1].trim();
+          if (l.startsWith('site_message=')) technical.site_message = l.split('=')[1].trim();
+          if (l.startsWith('openrouter_key=')) technical.openrouter_key = l.split('=')[1].trim();
+          if (l.startsWith('openrouter_model=')) technical.openrouter_model = l.split('=')[1].trim();
+          if (l.startsWith('available_reactions=')) technical.available_reactions = l.split('=')[1].trim().split(' ');
+          if (l.startsWith('max_channel_url=')) technical.max_channel_url = l.split('=')[1].trim();
+        });
+      }
+
+      // Сообщения от AI
+      adminMessages = [];
+      const msgMatch = raw.match(/\[СООБЩЕНИЯ_АДМИНА\]([\s\S]*?)(?=\[|$)/);
+      if (msgMatch) {
+        const blocks = msgMatch[1].split(/\n#/);
+        blocks.shift();
+        
+        blocks.forEach((block, index) => {
+          const lines = block.split('\n').filter(l => l.trim());
+          if (lines.length >= 2) {
+            const date = lines[0].trim();
+            const text = lines.slice(1, -1).join('\n').trim();
+            const lastLine = lines[lines.length - 1];
+            
+            const reactions = {};
+            if (lastLine.includes('👍')) {
+              const parts = lastLine.trim().split(' ');
+              parts.forEach(p => {
+                const match = p.match(/(👍|❤️|😮|🔥|👎)(\d+)/);
+                if (match) reactions[match[1]] = parseInt(match[2]);
+              });
+            }
+            
+            adminMessages.push({ id: index, date, text, reactions });
+          }
+        });
+      }
+
+      // Новости
+      news = [];
+      const newsMatch = raw.match(/\[НОВОСТИ\]([\s\S]*?)(?=\[|$)/);
+      if (newsMatch) {
+        const blocks = newsMatch[1].split(/\n#/);
+        blocks.shift();
+        
+        blocks.forEach((block, index) => {
+          const lines = block.split('\n').filter(l => l.trim());
+          if (lines.length >= 3) {
+            const titleLine = lines[0].trim();
+            const [date, title] = titleLine.split('|');
+            const text = lines.slice(1, -1).join('\n').trim();
+            const lastLine = lines[lines.length - 1];
+            
+            const reactions = {};
+            if (lastLine.includes('👍')) {
+              const parts = lastLine.trim().split(' ');
+              parts.forEach(p => {
+                const match = p.match(/(👍|❤️|😮|🔥|👎)(\d+)/);
+                if (match) reactions[match[1]] = parseInt(match[2]);
+              });
+            }
+            
+            news.push({ id: index, date, title, text, reactions });
+          }
+        });
+      }
+
+      // Опросы
+      polls = [];
+      const pollsMatch = raw.match(/\[ОПРОСЫ\]([\s\S]*?)(?=\[|$)/);
+      if (pollsMatch) {
+        const blocks = pollsMatch[1].split(/\n#/);
+        blocks.shift();
+        
+        blocks.forEach((block, index) => {
+          const lines = block.split('\n').filter(l => l.trim());
+          if (lines.length >= 3) {
+            const titleLine = lines[0].trim();
+            const [date, question] = titleLine.split('|');
+            
+            const options = [];
+            let i = 1;
+            while (i < lines.length && lines[i].startsWith('✅')) {
+              const match = lines[i].match(/✅ (.+?)\|(\d+)/);
+              if (match) options.push({ text: match[1], votes: parseInt(match[2]) });
+              i++;
+            }
+            
+            const lastLine = lines[lines.length - 1];
+            const reactions = {};
+            if (lastLine.includes('👍')) {
+              const parts = lastLine.trim().split(' ');
+              parts.forEach(p => {
+                const match = p.match(/(👍|❤️|😮|🔥|👎)(\d+)/);
+                if (match) reactions[match[1]] = parseInt(match[2]);
+              });
+            }
+            
+            polls.push({ id: index, date, question, options, reactions });
+          }
+        });
+      }
+
+      // Новшества
+      features = [];
+      const featuresMatch = raw.match(/\[НОВШЕСТВА САЙТА\]([\s\S]*?)(?=\[|$)/);
+      if (featuresMatch) {
+        const blocks = featuresMatch[1].split(/\n#/);
+        blocks.shift();
+        
+        blocks.forEach((block, index) => {
+          const lines = block.split('\n').filter(l => l.trim());
+          if (lines.length >= 3) {
+            const titleLine = lines[0].trim();
+            const [date, title] = titleLine.split('|');
+            const text = lines.slice(1, -1).join('\n').trim();
+            const lastLine = lines[lines.length - 1];
+            
+            const reactions = {};
+            if (lastLine.includes('👍')) {
+              const parts = lastLine.trim().split(' ');
+              parts.forEach(p => {
+                const match = p.match(/(👍|❤️|😮|🔥|👎)(\d+)/);
+                if (match) reactions[match[1]] = parseInt(match[2]);
+              });
+            }
+            
+            features.push({ id: index, date, title, text, reactions });
+          }
+        });
+      }
+      
+      // Обновляем статус
+      document.getElementById('statusMessage').textContent = technical.site_message;
+      document.getElementById('maxButton').href = technical.max_channel_url;
+    }
+
+    // ==================== НАВИГАЦИЯ ПО ПЛИТКАМ ====================
+    function openContent(type) {
+      currentContentType = type;
+      currentModalPage = 1;
+      
+      let title = '';
+      if (type === 'news') title = '📰 НОВОСТИ';
+      else if (type === 'polls') title = '📊 ОПРОСЫ';
+      else if (type === 'features') title = '✨ НОВШЕСТВА';
+      
+      document.getElementById('contentModalTitle').textContent = title;
+      
+      let items = [];
+      if (type === 'news') items = news;
+      else if (type === 'polls') items = polls;
+      else if (type === 'features') items = features;
+      
+      renderContentList(items);
+      document.getElementById('contentModal').style.display = 'flex';
+    }
+
+    function renderContentList(items) {
+      const end = currentModalPage * POSTS_PER_PAGE;
+      const visibleItems = items.slice(0, end);
+      
+      let html = '<div class="content-grid">';
+      visibleItems.forEach(item => {
+        if (currentContentType === 'news') {
+          html += `
+            <div class="content-card" onclick="openItem('news', ${item.id})">
+              <div class="content-title">${item.title}</div>
+              <div class="content-date">${item.date}</div>
+            </div>
+          `;
+        } else if (currentContentType === 'polls') {
+          html += `
+            <div class="content-card" onclick="openItem('poll', ${item.id})">
+              <div class="content-title">📊 ${item.question}</div>
+              <div class="content-date">${item.date}</div>
+            </div>
+          `;
+        } else if (currentContentType === 'features') {
+          html += `
+            <div class="content-card" onclick="openItem('feature', ${item.id})">
+              <div class="content-title">✨ ${item.title}</div>
+              <div class="content-date">${item.date}</div>
+            </div>
+          `;
+        }
+      });
+      html += '</div>';
+      
+      document.getElementById('contentModalInner').innerHTML = html;
+      document.getElementById('modalLoadMore').style.display = items.length > end ? 'block' : 'none';
+    }
+
+    function loadMoreModal() {
+      currentModalPage++;
+      
+      let items = [];
+      if (currentContentType === 'news') items = news;
+      else if (currentContentType === 'polls') items = polls;
+      else if (currentContentType === 'features') items = features;
+      
+      renderContentList(items);
+    }
+
+    function openItem(type, id) {
+      let item, title;
+      
+      if (type === 'news') {
+        item = news[id];
+        title = '📰 ' + item.title;
+      } else if (type === 'poll') {
+        item = polls[id];
+        title = '📊 ' + item.question;
+      } else if (type === 'feature') {
+        item = features[id];
+        title = '✨ ' + item.title;
+      } else if (type === 'adminMsg') {
+        item = adminMessages[id];
+        title = '🤖 ' + item.date;
+      }
+      
+      if (!item) return;
+      
+      document.getElementById('itemModalTitle').textContent = title;
+      
+      let html = `
+        <div class="full-content">
+          <div class="full-date">${item.date}</div>
+      `;
+      
+      if (type === 'poll') {
+        const totalVotes = item.options.reduce((sum, opt) => sum + opt.votes, 0);
+        
+        item.options.forEach((opt, idx) => {
+          const percent = totalVotes ? Math.round((opt.votes / totalVotes) * 100) : 0;
+          html += `
+            <div class="poll-option">
+              <input type="radio" name="poll_${id}" id="opt_${id}_${idx}" value="${idx}" onchange="votePoll(${id}, ${idx})">
+              <label for="opt_${id}_${idx}">${opt.text}</label>
+              <div class="poll-stats">
+                <div class="progress-bar">
+                  <div class="progress-fill" style="width: ${percent}%;"></div>
+                </div>
+                <div class="poll-votes">${opt.votes} (${percent}%)</div>
+              </div>
+            </div>
+          `;
+        });
+      } else {
+        html += `<div class="full-text">${item.text || item.content || item.question}</div>`;
+      }
+      
+      html += `<div class="reactions">`;
+      technical.available_reactions.forEach(emoji => {
+        const count = (item.reactions && item.reactions[emoji]) ? item.reactions[emoji] : 0;
+        html += `<button class="reaction-btn" onclick="addReaction('${type}', ${id}, '${emoji}')">${emoji} <span class="reaction-count">${count}</span></button>`;
+      });
+      html += '</div></div>';
+      
+      document.getElementById('itemModalContent').innerHTML = html;
+      document.getElementById('itemModal').style.display = 'flex';
+    }
+
+    // ==================== РЕАКЦИИ ====================
+    async function addReaction(type, id, emoji) {
+      showProgress('Сохранение реакции...');
+      updateProgress(10, 'Подготовка...');
+      
+      try {
+        let item;
+        if (type === 'adminMsg') item = adminMessages[id];
+        else if (type === 'news') item = news[id];
+        else if (type === 'poll') item = polls[id];
+        else if (type === 'feature') item = features[id];
+        
+        if (!item) throw new Error('Элемент не найден');
+        
+        updateProgress(30, 'Обновление счётчика...');
+        
+        if (!item.reactions[emoji]) item.reactions[emoji] = 0;
+        item.reactions[emoji]++;
+        
+        updateProgress(60, 'Сохранение в файл...');
+        
+        await rebuildAndSave();
+        
+        updateProgress(100, 'Готово!');
+        
+        // Обновляем интерфейс
+        if (type === 'adminMsg') {
+          document.getElementById('aiMessagesList').innerHTML = renderAIMessagesList();
+        } else {
+          openItem(type, id);
+        }
+        
+        setTimeout(hideProgress, 500);
+        
+      } catch (error) {
+        console.error('Ошибка:', error);
+        updateProgress(0, 'Ошибка!');
+        setTimeout(hideProgress, 1000);
+        alert('Не удалось сохранить реакцию. Попробуйте ещё раз.');
+      }
+    }
+
+    async function votePoll(id, optionIndex) {
+      const poll = polls[id];
+      if (!poll) return;
+      
+      showProgress('Голосование...');
+      updateProgress(20, 'Обработка...');
+      
+      poll.options[optionIndex].votes++;
+      
+      updateProgress(60, 'Сохранение...');
+      await rebuildAndSave();
+      
+      updateProgress(100, 'Готово!');
+      setTimeout(() => {
+        hideProgress();
+        openItem('poll', id);
+      }, 500);
+    }
+
+    // ==================== СООБЩЕНИЯ ОТ AI ====================
+    function openAIMessages() {
+      const listHtml = renderAIMessagesList();
+      document.getElementById('aiMessagesList').innerHTML = listHtml;
+      document.getElementById('aiMessagesModal').style.display = 'flex';
+    }
+
+    function renderAIMessagesList() {
+      if (!adminMessages.length) {
+        return '<div class="full-text">Нет сообщений</div>';
+      }
+      
+      let html = '';
+      adminMessages.forEach(msg => {
+        html += `
+          <div class="ai-message-card" onclick="openItem('adminMsg', ${msg.id})">
+            <div class="ai-message-date">${msg.date}</div>
+            <div class="ai-message-text">${msg.text.substring(0, 100)}${msg.text.length > 100 ? '...' : ''}</div>
+            <div class="reactions">
+        `;
+        
+        technical.available_reactions.forEach(emoji => {
+          const count = msg.reactions[emoji] || 0;
+          html += `<span class="reaction-btn" style="cursor: default;">${emoji} <span class="reaction-count">${count}</span></span>`;
+        });
+        
+        html += `</div></div>`;
+      });
+      
+      return html;
+    }
+
+    // ==================== ЧАТ С AI ====================
+    function openAIChat() {
+      document.getElementById('aiChatModal').style.display = 'flex';
+    }
+
+    async function sendChatMessage() {
+      const input = document.getElementById('chatInput');
+      const message = input.value.trim();
+      if (!message) return;
+      
+      const chatDiv = document.getElementById('chatMessages');
+      
+      chatDiv.innerHTML += `<div class="chat-message user-message">${message}</div>`;
+      input.value = '';
+      chatDiv.scrollTop = chatDiv.scrollHeight;
+      
+      if (!technical.openrouter_key) {
+        chatDiv.innerHTML += `<div class="chat-message ai-message-chat">Искусственный интелект Ермака Артековца на сегодня занят. Попробуйте задать ваш вопрос завтра.</div>`;
+        return;
+      }
+      
+      chatDiv.innerHTML += `<div class="chat-message ai-message-chat" id="typing">🤖 печатает...</div>`;
+      
+      try {
+        const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${technical.openrouter_key}`,
+            'Content-Type': 'application/json',
+            'HTTP-Referer': window.location.origin
+          },
+          body: JSON.stringify({
+            model: technical.openrouter_model,
+            messages: [{ role: 'user', content: message }]
+          })
+        });
+        
+        const data = await response.json();
+        document.getElementById('typing')?.remove();
+        
+        if (data.choices && data.choices[0]) {
+          chatDiv.innerHTML += `<div class="chat-message ai-message-chat">${data.choices[0].message.content}</div>`;
+        } else {
+          chatDiv.innerHTML += `<div class="chat-message ai-message-chat">Искусственный интелект Ермака Артековца на сегодня занят. Попробуйте задать ваш вопрос завтра.</div>`;
+        }
+        
+        chatDiv.scrollTop = chatDiv.scrollHeight;
+        
+      } catch (error) {
+        document.getElementById('typing')?.remove();
+        chatDiv.innerHTML += `<div class="chat-message ai-message-chat">Искусственный интелект Ермака Артековца на сегодня занят. Попробуйте задать ваш вопрос завтра.</div>`;
+      }
+    }
+
+    // ==================== ПРАВИЛА БЕЗОПАСНОСТИ ====================
+    function openRules() {
+      document.getElementById('rulesModal').style.display = 'flex';
+    }
+
+    // ==================== СОХРАНЕНИЕ В ФАЙЛ ====================
+    async function rebuildAndSave() {
+      let content = '[ТЕХНИЧЕСКИЕ ДАННЫЕ]\n';
+      content += `admin_password=${technical.admin_password}\n`;
+      content += `site_status=${technical.site_status}\n`;
+      content += `site_message=${technical.site_message}\n`;
+      content += `openrouter_key=${technical.openrouter_key}\n`;
+      content += `openrouter_model=${technical.openrouter_model}\n`;
+      content += `available_reactions=${technical.available_reactions.join(' ')}\n`;
+      content += `max_channel_url=${technical.max_channel_url}\n\n`;
+      
+      content += '[СООБЩЕНИЯ_АДМИНА]\n';
+      adminMessages.forEach(msg => {
+        content += `#${msg.date}\n${msg.text}\n`;
+        let reactions = '';
+        technical.available_reactions.forEach(e => {
+          reactions += `${e}${msg.reactions[e] || 0} `;
+        });
+        content += reactions.trim() + '\n\n';
+      });
+      
+      content += '[НОВОСТИ]\n';
+      news.forEach(item => {
+        content += `#${item.date}|${item.title}\n${item.text}\n`;
+        let reactions = '';
+        technical.available_reactions.forEach(e => {
+          reactions += `${e}${item.reactions[e] || 0} `;
+        });
+        content += reactions.trim() + '\n\n';
+      });
+      
+      content += '[ОПРОСЫ]\n';
+      polls.forEach(item => {
+        content += `#${item.date}|${item.question}\n`;
+        item.options.forEach(opt => {
+          content += `✅ ${opt.text}|${opt.votes}\n`;
+        });
+        let reactions = '';
+        technical.available_reactions.forEach(e => {
+          reactions += `${e}${item.reactions[e] || 0} `;
+        });
+        content += reactions.trim() + '\n\n';
+      });
+      
+      content += '[НОВШЕСТВА САЙТА]\n';
+      features.forEach(item => {
+        content += `#${item.date}|${item.title}\n${item.text}\n`;
+        let reactions = '';
+        technical.available_reactions.forEach(e => {
+          reactions += `${e}${item.reactions[e] || 0} `;
+        });
+        content += reactions.trim() + '\n\n';
+      });
+      
+      try {
+        await fetch(API_URL, {
+          method: 'POST',
+          mode: 'cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'saveData', content })
+        });
+        console.log('Данные сохранены');
+      } catch (e) {
+        console.error('Ошибка сохранения:', e);
+      }
+    }
+
+    // ==================== ТЕМЫ ====================
+    function toggleTheme() {
+      const b = document.body;
+      if (b.classList.contains('dark-theme')) {
+        b.classList.replace('dark-theme', 'light-theme');
+        document.getElementById('themeIcon').textContent = '☀️';
+        document.getElementById('themeText').textContent = 'Светлая';
+        localStorage.setItem('theme', 'light');
+      } else {
+        b.classList.replace('light-theme', 'dark-theme');
+        document.getElementById('themeIcon').textContent = '🌙';
+        document.getElementById('themeText').textContent = 'Тёмная';
+        localStorage.setItem('theme', 'dark');
+      }
+    }
+    
+    if (localStorage.getItem('theme') === 'light') {
+      document.body.classList.replace('dark-theme', 'light-theme');
+      document.getElementById('themeIcon').textContent = '☀️';
+      document.getElementById('themeText').textContent = 'Светлая';
+    }
+
+    // ==================== БЛОКИРОВКА ====================
+    function unlockSite() {
+      if (document.getElementById('unlockPassword').value === technical.admin_password) {
+        document.getElementById('blockScreen').style.display = 'none';
+        document.getElementById('mainSite').style.display = 'block';
+        openAdminLogin();
+      } else {
+        document.getElementById('blockError').style.display = 'block';
+      }
+    }
+
+    // ==================== АДМИН ====================
+    function openAdminLogin() {
+      document.getElementById('loginModal').style.display = 'flex';
+    }
+
+    function checkAdminPassword() {
+      if (document.getElementById('adminPassword').value === technical.admin_password) {
+        isAdmin = true;
+        closeModal('loginModal');
+        
+        document.getElementById('techPassword').value = technical.admin_password;
+        document.getElementById('techStatus').value = technical.site_status;
+        document.getElementById('techMessage').value = technical.site_message;
+        document.getElementById('openrouterKey').value = technical.openrouter_key;
+        document.getElementById('openrouterModel').value = technical.openrouter_model;
+        document.getElementById('techReactions').value = technical.available_reactions.join(' ');
+        document.getElementById('maxUrl').value = technical.max_channel_url;
+        
+        document.getElementById('adminModal').style.display = 'flex';
+      } else {
+        document.getElementById('loginError').style.display = 'block';
+      }
+    }
+
+    async function saveTechnicalData() {
+      showProgress('Сохранение...');
+      updateProgress(20, 'Обновление данных...');
+      
+      technical.admin_password = document.getElementById('techPassword').value;
+      technical.site_status = document.getElementById('techStatus').value;
+      technical.site_message = document.getElementById('techMessage').value;
+      technical.openrouter_key = document.getElementById('openrouterKey').value;
+      technical.openrouter_model = document.getElementById('openrouterModel').value;
+      technical.available_reactions = document.getElementById('techReactions').value.split(' ').filter(r => r);
+      technical.max_channel_url = document.getElementById('maxUrl').value;
+      
+      updateProgress(60, 'Сохранение в файл...');
+      await rebuildAndSave();
+      
+      updateProgress(100, 'Готово!');
+      
+      if (technical.site_status === 'No') {
+        document.getElementById('blockMessage').textContent = technical.site_message;
+        document.getElementById('blockScreen').style.display = 'flex';
+        document.getElementById('mainSite').style.display = 'none';
+      } else {
+        document.getElementById('statusMessage').textContent = technical.site_message;
+        document.getElementById('maxButton').href = technical.max_channel_url;
+      }
+      
+      setTimeout(() => {
+        hideProgress();
+        closeModal('adminModal');
+      }, 500);
+    }
+
+    // ==================== ОБЩЕЕ ====================
+    function closeModal(id) {
+      document.getElementById(id).style.display = 'none';
+    }
+
+    function closeContent() {
+      document.getElementById('contentContainer').style.display = 'none';
+    }
+
+    // ==================== ЗАПУСК ====================
+    window.onload = function() {
+      createStars();
+      loadLogo();
+      loadData();
+    };
+  </script>
+</body>
+</html>
